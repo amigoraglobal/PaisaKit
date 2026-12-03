@@ -1,0 +1,26 @@
+name: Build APKs
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        app: [emi-calculator, loan-manager, loan-apply]
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -q loan-apps.zip
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.9
+      - working-directory: loan-apps/${{ matrix.app }}
+        run: gradle assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.app }}-apk
+          path: loan-apps/${{ matrix.app }}/app/build/outputs/apk/debug/*.apk
